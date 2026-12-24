@@ -8,7 +8,7 @@ const secret=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt
 const files=["part-0.bin","part-1.bin","part-2.bin","part-3.bin","part-4.bin","part-5.bin","part-6.bin","part-7.bin","part-8.bin","part-9.bin","part-10.bin","part-11.bin","part-12.bin","part-13.bin"],parts=[];let next=0,done=0;
 async function worker(){while(next<files.length){
 let i=next++,name=files[i],b;
-for(let n=0;n<3;n++){try{let r=await fetch(name);if(!r.ok)throw Error();b=new Uint8Array(await r.arrayBuffer());break}catch(e){if(n===2)throw e}}
+for(let n=0;n<3;n++){try{let r=await fetch(name+'?v=f0aa5cac2e04');if(!r.ok)throw Error();b=new Uint8Array(await r.arrayBuffer());break}catch(e){if(n===2)throw e}}
 parts[i]=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(name)},secret,b.subarray(12));status.textContent='正在打开邀请函　'+Math.floor(++done/files.length*100)+'%'}}
 await Promise.all([worker(),worker(),worker()]);
 let data=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
