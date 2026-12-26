@@ -8,14 +8,14 @@ const secret=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt
 const files=["part-0.bin","part-1.bin","part-2.bin","part-3.bin","part-4.bin","part-5.bin","part-6.bin","part-7.bin","part-8.bin","part-9.bin","part-10.bin","part-11.bin","part-12.bin","part-13.bin"],parts=[];let next=0,done=0;
 async function worker(){while(next<files.length){
 let i=next++,name=files[i],b;
-for(let n=0;n<3;n++){try{let r=await fetch(name+'?v=3b5dc1d3e48b');if(!r.ok)throw Error();b=new Uint8Array(await r.arrayBuffer());break}catch(e){if(n===2)throw e}}
+for(let n=0;n<3;n++){try{let r=await fetch(name+'?v=6dfc5e5b28831c39a06f',{cache:n?'reload':'default'});if(!r.ok)throw Error();b=new Uint8Array(await r.arrayBuffer());break}catch(e){if(n===2)throw e}}
 parts[i]=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(name)},secret,b.subarray(12));status.textContent='正在打开邀请函　'+Math.floor(++done/files.length*100)+'%'}}
 await Promise.all([worker(),worker(),worker()]);
 let data=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 parts.length=0;let at=0;
 function read(){let n=new DataView(data).getUint32(at,true);at+=4;let v=new Uint8Array(data,at,n);at+=n;return new TextDecoder().decode(v)}
 function url(str,type='text/javascript'){return URL.createObjectURL(new Blob([str],{type}))}
-let ph=url(read()),room=url(read().replace('"./physics.js"',JSON.stringify(ph))),js=url(read().replace('"residence.js"+mtt',JSON.stringify(room))),css=url(read(),'text/css'),world=url(read(),'text/css');
+let ph=url(read()),room=url(read().replace('"./physics.js"',JSON.stringify(ph))),js=url(read().replace(/\.src="residence\.js"\+[\w$]+(?=[,;])/,'.src='+JSON.stringify(room))),css=url(read(),'text/css'),world=url(read(),'text/css');
 let h=read().replace('href="./world.css"','href="'+world+'"').replace(/href="\.\/storm\.css\?ed=\w+"/,'href="'+css+'"').replace(/src="\.\/storm\.js\?ed=\w+"/,'src="'+js+'"').replace('<head>','<head><meta name="referrer" content="no-referrer">');
 data=null;document.open();document.write(h);document.close()
 }catch(e){status.textContent='打开失败，请检查完整链接和网络后刷新。';console.error(e.name)}})()})()</script></html>
